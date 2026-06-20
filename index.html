@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>InfoPulse - Smart API Dashboard</title>
+    <meta name="description" content="InfoPulse - A redesigned smart API dashboard for managing endpoints, monitoring connections, and exploring documentation." />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Geist:wght@100;300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <!-- Offline Banner -->
+    <div id="offline-banner" class="offline-banner">
+        <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 16px; margin-right: 4px;">wifi_off</span>
+        You are currently offline. Check your internet connection.
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Floating Particles Overlay -->
+    <canvas class="particle-canvas" id="particleCanvas"></canvas>
+
+    <!-- Top Navigation Bar -->
+    <header class="top-header">
+        <div class="header-container">
+            <!-- Upper Row: Brand & Main Nav & Profile -->
+            <div class="header-top-row">
+                <div style="display:flex;align-items:center;gap:48px;">
+                    <div class="brand-wrapper">
+                        <div class="brand-logo-box">
+                            <span class="material-symbols-outlined" data-weight="fill">deployed_code</span>
+                        </div>
+                        <h1 class="brand-title text-headline-md">InfoPulse</h1>
+                    </div>
+                    <nav class="top-nav" id="top-nav-menu">
+                        <a class="nav-link-item" data-tab="history">
+                            <span class="material-symbols-outlined">history</span>
+                            <span>History</span>
+                        </a>
+                        <a class="nav-link-item" data-tab="favorites">
+                            <span class="material-symbols-outlined">star</span>
+                            <span>Favorites</span>
+                        </a>
+                        <a class="nav-link-item active" data-tab="collections">
+                            <span class="material-symbols-outlined">folder_special</span>
+                            <span>Collections</span>
+                        </a>
+                        <a class="nav-link-item" data-tab="docs">
+                            <span class="material-symbols-outlined">description</span>
+                            <span>Docs</span>
+                        </a>
+                    </nav>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-upgrade" id="btn-upgrade-plan">Upgrade Plan</button>
+                    <div class="action-buttons-box">
+                        <button class="btn-icon-action material-symbols-outlined" id="btn-notifications">notifications</button>
+                        <button class="btn-icon-action material-symbols-outlined" id="btn-settings">settings</button>
+                    </div>
+                    <div class="btn-profile-box" id="btn-profile">
+                        <img alt="User profile"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDKXULOEDGv8hyW4oCWQgqnBS3pS_2fQzB0Kc0pDqHe3MpQ5ZGxHXn9UKaMPLFVQhucsTQuYnzh92E_JLavKiztbgOilcK968IroxhAC9Asp4y5_HH03aBU8O_WnZpmkQeqcVN6wh1rnzyrH0LSDZm79ub1JzFZC3l5QFK0_nx7UNtlGf5E85LAaj0vmhNrx5PeOa4U5Oqo-IDX3SwBvgb9t_zUEFYzIbotaHwwiUy3ZdgW2RRr2GDheYovdVehT7nONIiUrtbeoQ" />
+                    </div>
+
+                    <!-- Notifications Dropdown -->
+                    <div class="dropdown-panel glass-card" id="notifications-panel">
+                        <div class="dropdown-header">
+                            <h4>Notifications</h4>
+                            <button class="text-btn" id="btn-mark-read">Mark all read</button>
+                        </div>
+                        <ul class="notification-list">
+                            <li class="notification-item unread">
+                                <span class="material-symbols-outlined text-primary">cloud_done</span>
+                                <div class="notification-info">
+                                    <p class="notification-text">Weather API v2.1 deployed successfully</p>
+                                    <span class="notification-time">2 min ago</span>
+                                </div>
+                            </li>
+                            <li class="notification-item unread">
+                                <span class="material-symbols-outlined text-secondary">trending_up</span>
+                                <div class="notification-info">
+                                    <p class="notification-text">Finance ticker hit 10K requests today</p>
+                                    <span class="notification-time">18 min ago</span>
+                                </div>
+                            </li>
+                            <li class="notification-item">
+                                <span class="material-symbols-outlined text-tertiary">verified</span>
+                                <div class="notification-info">
+                                    <p class="notification-text">SSL certificate renewed for api.infopulse.dev</p>
+                                    <span class="notification-time">1 hour ago</span>
+                                </div>
+                            </li>
+                            <li class="notification-item">
+                                <span class="material-symbols-outlined text-outline">update</span>
+                                <div class="notification-info">
+                                    <p class="notification-text">System maintenance scheduled for Sunday 2AM</p>
+                                    <span class="notification-time">3 hours ago</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Settings Dropdown -->
+                    <div class="dropdown-panel glass-card" id="settings-panel">
+                        <div class="dropdown-header">
+                            <h4>Settings</h4>
+                        </div>
+                        <div class="settings-options">
+                            <div class="setting-row">
+                                <span>Dark Mode</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="dark-mode-toggle" />
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-row">
+                                <span>Language</span>
+                                <select class="settings-select">
+                                    <option>English</option>
+                                    <option>Spanish</option>
+                                    <option>French</option>
+                                </select>
+                            </div>
+                            <div class="setting-row">
+                                <span>Log Retention</span>
+                                <select class="settings-select">
+                                    <option>7 days</option>
+                                    <option>30 days</option>
+                                    <option>90 days</option>
+                                </select>
+                            </div>
+                            <div class="setting-row">
+                                <span>Email Alerts</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked />
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile Dropdown -->
+                    <div class="dropdown-panel glass-card" id="profile-panel">
+                        <div class="profile-header">
+                            <div class="profile-avatar-large">
+                                <img alt="Profile"
+                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDKXULOEDGv8hyW4oCWQgqnBS3pS_2fQzB0Kc0pDqHe3MpQ5ZGxHXn9UKaMPLFVQhucsTQuYnzh92E_JLavKiztbgOilcK968IroxhAC9Asp4y5_HH03aBU8O_WnZpmkQeqcVN6wh1rnzyrH0LSDZm79ub1JzFZC3l5QFK0_nx7UNtlGf5E85LAaj0vmhNrx5PeOa4U5Oqo-IDX3SwBvgb9t_zUEFYzIbotaHwwiUy3ZdgW2RRr2GDheYovdVehT7nONIiUrtbeoQ" />
+                            </div>
+                            <div class="profile-info">
+                                <h5>Pankaj Singh</h5>
+                                <span>pankaj@infopulse.dev</span>
+                            </div>
+                        </div>
+                        <div class="profile-details">
+                            <div class="profile-detail-row">
+                                <span>Plan</span>
+                                <span class="font-bold text-primary">Pro Developer</span>
+                            </div>
+                            <div class="profile-detail-row">
+                                <span>API Key</span>
+                                <div class="api-key-box">
+                                    <span class="key-obfuscated">ipk_a3f8••••</span>
+                                    <button class="icon-btn-small" id="btn-copy-api-key">
+                                        <span class="material-symbols-outlined" style="font-size:14px">content_copy</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="profile-detail-row">
+                                <span>Requests Used</span>
+                                <span class="font-bold">1,248 / 5,000</span>
+                            </div>
+                            <div class="profile-detail-row">
+                                <span>Member Since</span>
+                                <span>Jan 2024</span>
+                            </div>
+                        </div>
+                        <div class="profile-actions">
+                            <button class="btn-logout">Sign Out</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Lower Row: Search & Chips -->
+            <div class="header-bottom-row">
+                <!-- Centralized Search Bar -->
+                <div class="search-wrapper">
+                    <span class="material-symbols-outlined search-icon">search</span>
+                    <input class="search-input" id="search-input"
+                        placeholder="Search API endpoints, methods, or documentation..." type="text" />
+                </div>
+                <!-- Category Pills -->
+                <div class="category-pills" id="category-pills">
+                    <button class="category-pill active" data-category="all">All</button>
+                    <button class="category-pill" data-category="weather">Weather</button>
+                    <button class="category-pill" data-category="news">News</button>
+                    <button class="category-pill" data-category="jokes">Jokes</button>
+                    <button class="category-pill" data-category="quotes">Quotes</button>
+                    <button class="category-pill" data-category="finance">Finance</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- System Status Header -->
+        <section class="system-status-card glass-card" style="padding:24px;border-radius:16px;">
+            <div class="status-grid">
+                <div class="status-title-box">
+                    <span class="status-indicator-label font-label-caps">SYSTEM STATUS</span>
+                    <h2 class="status-title font-headline-md">
+                        Alpha Prod
+                        <span class="status-dot-green"></span>
+                    </h2>
+                </div>
+                <div class="status-stats-grid">
+                    <div class="stat-item">
+                        <p class="stat-label font-label-caps">Requests</p>
+                        <span class="stat-value font-mono-value text-primary" id="req-counter">1,248</span>
+                    </div>
+                    <div class="stat-item">
+                        <p class="stat-label font-label-caps">Favorites</p>
+                        <span class="stat-value font-mono-value text-secondary" id="fav-counter">42</span>
+                    </div>
+                    <div class="stat-item">
+                        <p class="stat-label font-label-caps">Uptime</p>
+                        <span class="stat-value font-mono-value text-primary">99.8%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab Content: Collections (Dashboard Grid) -->
+        <div id="tab-collections" class="tab-content">
+            <div class="api-cards-grid">
+                <!-- Card 1: Weather -->
+                <div class="glass-card api-card" data-card-category="weather" id="card-weather">
+                    <div class="api-card-glow glow-primary"></div>
+                    <div class="api-card-header">
+                        <div class="api-badge badge-primary">WEATHER_API</div>
+                        <span class="material-symbols-outlined api-card-header-icon icon-primary">cloud</span>
+                    </div>
+                    <button class="refresh-icon-btn" title="Refresh Weather" data-action="refresh" data-api="weather">
+                        <span class="material-symbols-outlined">refresh</span>
+                    </button>
+                    <h3 class="api-card-title">Live Weather</h3>
+                    <p class="api-card-desc" style="padding-bottom: 8px;">Fetch hyper-local weather data from Open-Meteo.</p>
+                    
+                    <div class="search-section">
+                        <input type="text" id="weather-search" placeholder="Enter city name..." />
+                        <button id="btn-weather-search">Search</button>
+                    </div>
+
+                    <div id="weather-content" class="dynamic-content-area">
+                        <!-- Populated by JS -->
+                        <div class="empty-state">
+                            <span class="material-symbols-outlined">search</span>
+                            <p>Search for a city to view weather.</p>
+                        </div>
+                    </div>
+
+                    <div class="api-card-actions">
+                        <button class="btn-action-copy btn-copy color-primary" data-api="weather">
+                            <span class="material-symbols-outlined" style="font-size:14px">content_copy</span> JSON
+                        </button>
+                        <button class="btn-action-icon btn-share" data-api="weather">
+                            <span class="material-symbols-outlined" style="font-size:14px">share</span>
+                        </button>
+                        <button class="btn-action-icon btn-fav" data-id="weather">
+                            <span class="material-symbols-outlined" style="font-size:14px">favorite</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 2: News -->
+                <div class="glass-card api-card" data-card-category="news" id="card-news">
+                    <div class="api-card-glow glow-secondary"></div>
+                    <div class="api-card-header">
+                        <div class="api-badge badge-secondary">SPACEFLIGHT_NEWS</div>
+                        <span class="material-symbols-outlined api-card-header-icon icon-secondary">newspaper</span>
+                    </div>
+                    <button class="refresh-icon-btn" title="Refresh News" data-action="refresh" data-api="news">
+                        <span class="material-symbols-outlined">refresh</span>
+                    </button>
+                    <h3 class="api-card-title">Latest Headlines</h3>
+                    <p class="api-card-desc" style="padding-bottom: 8px;">Real-time spaceflight and astronomy news feeds.</p>
+
+                    <div id="news-content" class="dynamic-content-area" style="overflow-y: auto; max-height: 280px; padding-right: 8px;">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div class="api-card-actions">
+                        <button class="btn-action-copy btn-copy color-secondary" data-api="news">
+                            <span class="material-symbols-outlined" style="font-size:14px">content_copy</span> JSON
+                        </button>
+                        <button class="btn-action-icon btn-share" data-api="news">
+                            <span class="material-symbols-outlined" style="font-size:14px">share</span>
+                        </button>
+                        <button class="btn-action-icon btn-fav" data-id="news">
+                            <span class="material-symbols-outlined" style="font-size:14px">favorite</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 3: Jokes -->
+                <div class="glass-card api-card" data-card-category="jokes" id="card-jokes">
+                    <div class="api-card-glow glow-tertiary"></div>
+                    <div class="api-card-header">
+                        <div class="api-badge badge-tertiary">JOKE_API</div>
+                        <span class="material-symbols-outlined api-card-header-icon icon-tertiary">sentiment_very_satisfied</span>
+                    </div>
+                    <button class="refresh-icon-btn" title="Next Joke" data-action="refresh" data-api="jokes">
+                        <span class="material-symbols-outlined">skip_next</span>
+                    </button>
+                    <h3 class="api-card-title">Programming Humor</h3>
+                    <p class="api-card-desc" style="padding-bottom: 8px;">Fetch random programming, dad jokes, and puns.</p>
+                    
+                    <div id="jokes-content" class="dynamic-content-area" style="justify-content: center; text-align: center;">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div class="api-card-actions">
+                        <button class="btn-action-copy btn-copy color-tertiary" data-api="jokes">
+                            <span class="material-symbols-outlined" style="font-size:14px">content_copy</span> JSON
+                        </button>
+                        <button class="btn-action-icon btn-share" data-api="jokes">
+                            <span class="material-symbols-outlined" style="font-size:14px">share</span>
+                        </button>
+                        <button class="btn-action-icon btn-fav" data-id="jokes">
+                            <span class="material-symbols-outlined" style="font-size:14px">favorite</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 4: Quotes -->
+                <div class="glass-card api-card" data-card-category="quotes" id="card-quotes">
+                    <div class="api-card-glow glow-primary"></div>
+                    <div class="api-card-header">
+                        <div class="api-badge badge-primary">DUMMY_JSON_QUOTES</div>
+                        <span class="material-symbols-outlined api-card-header-icon icon-primary">format_quote</span>
+                    </div>
+                    <button class="refresh-icon-btn" title="Generate Another Quote" data-action="refresh" data-api="quotes">
+                        <span class="material-symbols-outlined">autorenew</span>
+                    </button>
+                    <h3 class="api-card-title">Daily Inspiration</h3>
+                    <p class="api-card-desc" style="padding-bottom: 8px;">Randomized curated list of quotes from famous authors.</p>
+                    
+                    <div id="quotes-content" class="dynamic-content-area" style="justify-content: center;">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div class="api-card-actions">
+                        <button class="btn-action-copy btn-copy color-primary" data-api="quotes">
+                            <span class="material-symbols-outlined" style="font-size:14px">content_copy</span> JSON
+                        </button>
+                        <button class="btn-action-icon btn-share" data-api="quotes">
+                            <span class="material-symbols-outlined" style="font-size:14px">share</span>
+                        </button>
+                        <button class="btn-action-icon btn-fav" data-id="quotes">
+                            <span class="material-symbols-outlined" style="font-size:14px">favorite</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 5: Finance -->
+                <div class="glass-card api-card" data-card-category="finance">
+                    <div class="api-card-glow glow-secondary"></div>
+                    <div class="api-card-header">
+                        <div class="api-badge badge-secondary">FINANCE_TICKER</div>
+                        <span class="material-symbols-outlined api-card-header-icon icon-secondary">monitoring</span>
+                    </div>
+                    <h3 class="api-card-title">Market Tickers</h3>
+                    <p class="api-card-desc">Real-time valuation feeds for global stock market indices, top cryptocurrencies, and main currency pairings.</p>
+                    <div class="api-card-actions">
+                        <button class="btn-action-copy btn-copy color-secondary" data-endpoint="https://api.infopulse.dev/v2/finance">
+                            <span class="material-symbols-outlined" style="font-size:14px">content_copy</span> Copy Link
+                        </button>
+                        <button class="btn-action-icon btn-share">
+                            <span class="material-symbols-outlined" style="font-size:14px">share</span>
+                        </button>
+                        <button class="btn-action-icon btn-fav" data-id="finance">
+                            <span class="material-symbols-outlined" style="font-size:14px">favorite</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 6: Create Custom Endpoint -->
+                <div class="glass-card api-card create-card" data-card-category="all" id="btn-create-endpoint">
+                    <div class="create-card-icon-box">
+                        <span class="material-symbols-outlined">add</span>
+                    </div>
+                    <h3 class="create-card-title font-headline-md">Create New Endpoint</h3>
+                    <p class="create-card-desc">Build custom data pipes and integrate with your existing architecture.</p>
+                    <span class="create-card-action">Get Started →</span>
+                </div>
+
+                <!-- Skeleton Loading Cards -->
+                <div class="glass-card skeleton-card" data-card-category="skeleton">
+                    <div class="skeleton-card-header">
+                        <div class="skeleton skeleton-badge"></div>
+                        <div class="skeleton skeleton-icon"></div>
+                    </div>
+                    <div class="skeleton skeleton-title"></div>
+                    <div class="skeleton skeleton-desc-1"></div>
+                    <div class="skeleton skeleton-desc-2"></div>
+                    <div class="skeleton-actions">
+                        <div class="skeleton skeleton-btn-1"></div>
+                        <div class="skeleton skeleton-btn-2"></div>
+                    </div>
+                </div>
+                <div class="glass-card skeleton-card skeleton-lg-only" data-card-category="skeleton">
+                    <div class="skeleton-card-header">
+                        <div class="skeleton skeleton-badge"></div>
+                        <div class="skeleton skeleton-icon"></div>
+                    </div>
+                    <div class="skeleton skeleton-title" style="width:66%"></div>
+                    <div class="skeleton skeleton-desc-1"></div>
+                    <div class="skeleton skeleton-desc-2" style="width:80%"></div>
+                    <div class="skeleton-actions">
+                        <div class="skeleton skeleton-btn-1"></div>
+                        <div class="skeleton skeleton-btn-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Content: Favorites -->
+        <div id="tab-favorites" class="tab-content hidden">
+            <!-- Populated dynamically by renderFavoritesTab() -->
+        </div>
+
+        <!-- Tab Content: History Logs -->
+        <div id="tab-history" class="tab-content hidden">
+            <div class="glass-card logs-panel">
+                <div class="logs-panel-header">
+                    <div>
+                        <h3 class="logs-panel-title font-headline-md">API Connection Logs</h3>
+                        <p class="logs-panel-desc">Real-time protocol interception and transmission details</p>
+                    </div>
+                    <button class="btn-clear-logs" id="btn-clear-history">Clear Logs</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="logs-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Endpoint</th>
+                                <th>Method</th>
+                                <th>Status</th>
+                                <th class="text-right">Latency</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-log-rows">
+                            <!-- Populated Dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Content: Interactive API Docs -->
+        <div id="tab-docs" class="tab-content hidden">
+            <div class="docs-grid">
+                <!-- Docs Sidebar Navigation -->
+                <div class="docs-sidebar" id="docs-sidebar-links">
+                    <p class="docs-sidebar-header">REST Endpoints</p>
+                    <button class="docs-menu-btn active" data-doc-target="weather">GET /weather</button>
+                    <button class="docs-menu-btn" data-doc-target="news">GET /news</button>
+                    <button class="docs-menu-btn" data-doc-target="jokes">GET /jokes</button>
+                    <button class="docs-menu-btn" data-doc-target="quotes">GET /quotes</button>
+                    <button class="docs-menu-btn" data-doc-target="finance">GET /finance</button>
+                </div>
+                <!-- Docs Content Pane -->
+                <div class="glass-card docs-content" id="docs-content-pane">
+                    <!-- Populated Dynamically -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <span class="footer-copyright">© 2024 InfoPulse Architecture</span>
+            <div class="footer-links">
+                <span class="footer-status-indicator">
+                    <span class="status-dot-active"></span>
+                    System Status: Operational
+                </span>
+                <span class="footer-link" style="cursor:default">API v2.4.0</span>
+                <a class="footer-link" href="#">Support</a>
+                <a class="footer-link" href="#">Privacy Policy</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Upgrade Plan Modal -->
+    <div class="modal-overlay" id="upgrade-modal">
+        <div class="modal-card glass-card" style="background:var(--background);">
+            <div class="modal-header">
+                <h3 class="text-headline-md font-headline-md" style="color:var(--on-surface)">Upgrade Your Plan</h3>
+                <button class="modal-close" id="close-upgrade-modal">&times;</button>
+            </div>
+            <p class="docs-desc" style="margin-bottom:24px">Unlock higher rate limits, priority support, and advanced analytics.</p>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h4 style="color:var(--on-surface)">Free</h4>
+                    <div class="price">$0<span>/mo</span></div>
+                    <ul>
+                        <li>1,000 requests/day</li>
+                        <li>5 endpoints</li>
+                        <li>Community support</li>
+                    </ul>
+                    <button class="btn-secondary" disabled>Current Plan</button>
+                </div>
+                <div class="pricing-card popular">
+                    <span class="popular-badge">POPULAR</span>
+                    <h4 style="color:var(--primary)">Pro</h4>
+                    <div class="price">$29<span>/mo</span></div>
+                    <ul>
+                        <li>50,000 requests/day</li>
+                        <li>Unlimited endpoints</li>
+                        <li>Priority support</li>
+                        <li>Advanced analytics</li>
+                    </ul>
+                    <button class="btn-upgrade" style="width:100%;border-radius:12px;">Upgrade Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
